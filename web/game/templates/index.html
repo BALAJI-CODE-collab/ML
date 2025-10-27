@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parkinson's Assessment Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="connection-status" class="status-indicator"></div>
+
+    <h1>Parkinson's Assessment Game</h1>
+
+    <div class="section" id="medical-advisory">
+        <div class="advisory-card warning">
+            <h3>Medical Advisory</h3>
+            <p>This assessment tool is for screening purposes only and should not be used as a definitive diagnostic tool.</p>
+            <ul>
+                <li>Results should be discussed with a qualified healthcare professional.</li>
+                <li>Early symptoms can be subtle and vary between individuals.</li>
+                <li>A proper medical evaluation is required for diagnosis.</li>
+            </ul>
+        </div>
+        
+        <div class="advisory-card tips">
+            <h3>Assessment Tips</h3>
+            <ul>
+                <li>Find a quiet, comfortable space to perform the tests.</li>
+                <li>Take breaks between tests if needed.</li>
+                <li>Complete all tests for the most accurate assessment.</li>
+                <li>Practice mode is available for each test.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section" id="test-selection">
+        <h2>Choose a Test</h2>
+        <button onclick="startTapTest()">Tapping Test</button>
+        <button onclick="startTremorTest()">Tremor Test</button>
+        <button onclick="initSpiralTest()">Spiral Test</button>
+    </div>
+
+    <div class="section hidden" id="tap-test">
+        <div class="test-type-indicator">Tapping Test</div>
+        <p>Tap the button as many times as you can in 10 seconds.</p>
+        <button id="tapButton">Tap Me!</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="section hidden" id="tap-results">
+        <canvas id="tapChart"></canvas>
+    </div>
+
+    <div class="section hidden" id="tremor-test">
+        <div class="test-type-indicator">Tremor Test</div>
+        <div id="target"></div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="section hidden" id="tremor-results">
+        <canvas id="tremorChart"></canvas>
+    </div>
+
+    <div class="section hidden" id="spiral-test">
+        <div class="test-type-indicator">Spiral Test</div>
+        <canvas id="spiral-canvas"></canvas>
+        <div class="accuracy-meter">
+            <div class="accuracy-bar"></div>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="section hidden" id="spiral-results">
+        <canvas id="spiralChart"></canvas>
+    </div>
+
+    <div class="section">
+        <button id="saveResults">Analyze Results</button>
+        <button id="startOver">Start Over</button>
+        <div id="final-results" class="hidden"></div>
+    </div>
+
+    <div class="section" id="resources">
+        <div class="advisory-card info">
+            <h3>Additional Resources</h3>
+            <ul>
+                <li>Contact your healthcare provider for proper medical evaluation</li>
+                <li>Visit <a href="https://www.parkinson.org" target="_blank">Parkinson's Foundation</a> for more information</li>
+                <li>Join local support groups for guidance and community</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Parkinson's Early Detection - Interactive Assessment</title>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --success-color: #4CAF50;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
+            --text-color: #333;
+            --bg-color: #f5f5f5;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --trail-color: rgba(33, 150, 243, 0.2);
+        }
+
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 800px; 
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 2rem 0;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary-color);
+            position: relative;
+        }
+
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--success-color);
+        }
+
+        .section {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-color), var(--success-color));
+        }
+
+        .section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .test-type-indicator {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: white;
+            background: var(--primary-color);
+        }
+
+        .hidden { 
+            display: none !important;
+        }
+
+        #tapButton { 
+            font-size: 2rem; 
+            padding: 2rem 4rem;
+            cursor: pointer;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(33, 150, 243, 0.3);
+        }
+
+        #tapButton:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(33, 150, 243, 0.4);
+        }
+
+        #tapButton:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        #tapButton:disabled {
+            background: #ccc;
+            box-shadow: none;
+        }
+
+        .progress {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .result-card {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .low-risk {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: none;
+        }
+
+        .medium-risk {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border: none;
+        }
+
+        .high-risk {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 1rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        th, td {
+            padding: 1rem;
+            border: none;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 500;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8f9fa;
+        }
+
+        input, select {
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            width: 100%;
+            box-sizing: border-box;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            margin: 0.5rem 0;
+            cursor: pointer;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(33, 150, 243, 0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #tremor-test {
+            width: 400px;
+            height: 400px;
+            margin: 1rem auto;
+            position: relative;
+            border-radius: 8px;
+            background: white;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        #target {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+            transition: transform 0.1s ease;
+        }
+
+        .trail-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--trail-color);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .countdown.visible {
+            opacity: 1;
+        }
+
+        .feedback {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            text-align: center;
+            margin: 1rem 0;
+            min-height: 1.5em;
+        }
+
+        #target:hover {
+            transform: scale(1.1);
+        }
+
+        .chart {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        #saveResults {
+            background: var(--success-color);
+        }
+
+        #startOver {
+            background: var(--warning-color);
+        }
+
+        .error {
+            color: var(--danger-color);
+            padding: 1rem;
+            background: #ffebee;
+            border-radius: 6px;
+            margin: 1rem 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .error-details {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.05);
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+            animation: slideIn 0.3s ease;
+        }
+
+        .status-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-indicator.loading {
+            background: #e3f2fd;
+            color: var(--primary-color);
+        }
+
+        .status-indicator.success {
+            background: #e8f5e9;
+            color: var(--success-color);
+        }
+
+        .status-indicator.error {
+            background: #ffebee;
+            color: var(--danger-color);
+        }
+
+        .retry-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .retry-button:hover {
+            background: #1976D2;
+            transform: translateY(-1px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .advisory-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid;
+        }
+
+        .advisory-card h3 {
+            margin-top: 0;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .advisory-card ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .advisory-card li {
+            margin: 0.5rem 0;
+            line-height: 1.4;
+        }
+
+        .advisory-card.warning {
+            border-color: var(--warning-color);
+            background: linear-gradient(to right, rgba(255,152,0,0.1), transparent);
+        }
+
+        .advisory-card.alert {
+            border-color: var(--danger-color);
+            background: linear-gradient(to right, rgba(244,67,54,0.1), transparent);
+        }
+
+        .advisory-card.info {
+            border-color: var(--primary-color);
+            background: linear-gradient(to right, rgba(33,150,243,0.1), transparent);
+        }
+
+        .advisory-card.tips {
+            border-color: var(--success-color);
+            background: linear-gradient(to right, rgba(76,175,80,0.1), transparent);
+        }
+
+        #spiral-test {
+            width: 400px;
+            height: 400px;
+            margin: 1rem auto;
+            position: relative;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        #spiral-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .accuracy-meter {
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .accuracy-bar {
+            height: 100%;
+            width: 0;
+            background: var(--success-color);
+            transition: width 0.2s ease;
+        }
+
+        #shimmer-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .voice-test .feedback {
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 2.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                margin: 0;
+                padding: 1rem;
+            }
+
+            .section {
+                padding: 1rem;
+                margin: 1rem 0;
+            }
+
+            #tremor-test {
+                width: 100%;
+                height: 300px;
+            }
+
+            #tapButton {
+                padding: 1.5rem;
+                font-size: 1.5rem;
+                width: 100%;
+            }
+
+            .voice-test {
+                padding: 1rem;
+            }
+
+            .waveform {
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Parkinson's Early Detection Assessment</h1>
+    
+    <!-- Demographics Section -->
+    <div id="demographics-section" class="section">
+        <h2>Personal Information</h2>
+        <form id="demographics-form">
+            <div>
+                <label for="name">Name:</label>
+                <input type="text" id="name" required>
+            </div>
+            <div>
+                <label for="age">Age:</label>
+                <input type="number" id="age" min="0" max="120" required>
+            </div>
+            <div>
+                <label for="gender">Gender:</label>
+                <select id="gender" required>
+                    <option value="1">Male</option>
+                    <option value="0">Female</option>
+                </select>
+            </div>
+            <button type="submit">Start Assessment</button>
+        </form>
+    </div>
+
+    <!-- Tapping Test Section -->
+    <div id="tapping-section" class="section hidden">
+        <h2>Tapping Test</h2>
+        <p>Tap the button as fast and regularly as you can for 10 seconds.</p>
+        <div>
+            <button id="tapButton">Tap Here</button>
+            <div class="progress">
+                Time: <span id="timeLeft">10</span>s | 
+                Taps: <span id="taps">0</span>
+            </div>
+            <div class="feedback" id="tapFeedback"></div>
+            <button id="startTapping">Start Tapping Test</button>
+            <button id="practiceTapping">Practice Mode</button>
+        </div>
+    </div>
+
+    <!-- Tremor Test Section -->
+    <div id="tremor-section" class="section hidden">
+        <div class="test-type-indicator">Motor Control</div>
+        <h2>Tremor Test</h2>
+        <p>Follow the moving target with your cursor/finger for 10 seconds.</p>
+        <div id="tremor-test">
+            <div id="target"></div>
+            <div id="countdown" class="countdown"></div>
+        </div>
+        <button id="startTremor">Start Tremor Test</button>
+        <button id="practiceTremor">Practice Mode</button>
+        <div class="progress">
+            Time: <span id="tremorTimeLeft">10</span>s
+        </div>
+    </div>
+
+    <!-- Spiral Drawing Test Section -->
+    <div id="spiral-section" class="section hidden">
+        <div class="test-type-indicator">Fine Motor Control</div>
+        <h2>Spiral Drawing Test</h2>
+        <p>Trace the spiral pattern as accurately as you can with your cursor/finger.</p>
+        <div id="spiral-test">
+            <canvas id="spiral-canvas"></canvas>
+            <div id="spiral-feedback" class="feedback"></div>
+        </div>
+        <button id="startSpiral">Start Spiral Test</button>
+        <button id="practiceSpiral">Practice Mode</button>
+        <div class="progress">
+            Accuracy: <span id="spiralAccuracy">0</span>% | 
+            Time: <span id="spiralTimeLeft">30</span>s
+        </div>
+    </div>
+
+    <!-- Medical Advisory Section -->
+    <div id="advisory-section" class="section">
+        <div class="test-type-indicator">Important Information</div>
+        <h2>Medical Advisory</h2>
+        
+        <div class="advisory-card warning">
+            <h3>⚠️ Disclaimer</h3>
+            <p>This assessment tool is not a substitute for professional medical diagnosis. It is designed for early screening and monitoring purposes only.</p>
+        </div>
+
+        <div class="advisory-card info">
+            <h3>🏥 Clinical Recommendations</h3>
+            <ul>
+                <li>Schedule regular check-ups with your healthcare provider</li>
+                <li>Keep a symptom diary to track changes over time</li>
+                <li>Stay physically active with appropriate exercises</li>
+                <li>Maintain a balanced diet and proper sleep schedule</li>
+                <li>Join support groups for additional resources and guidance</li>
+            </ul>
+        </div>
+
+        <div class="advisory-card alert">
+            <h3>🚨 Seek Immediate Medical Attention If:</h3>
+            <ul>
+                <li>Sudden changes in movement or balance</li>
+                <li>Unexplained frequent falls</li>
+                <li>Significant difficulty with daily tasks</li>
+                <li>Persistent tremors affecting quality of life</li>
+                <li>Changes in memory or cognitive function</li>
+            </ul>
+        </div>
+
+        <div class="advisory-card tips">
+            <h3>💡 Assessment Tips</h3>
+            <ul>
+                <li>Perform tests when well-rested</li>
+                <li>Choose a quiet, well-lit environment</li>
+                <li>Take breaks between tests if needed</li>
+                <li>Use the practice mode to familiarize yourself</li>
+                <li>Complete all tests in one session if possible</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-section" class="section hidden">
+        <h2>Assessment Results</h2>
+        <div id="risk-level" class="result-card">
+            <!-- Risk level will be inserted here -->
+        </div>
+        
+        <h3>Detailed Measurements</h3>
+        <table id="measurements">
+            <tr>
+                <th>Measure</th>
+                <th>Value</th>
+                <th>Reference Range</th>
+            </tr>
+            <!-- Measurements will be inserted here -->
+        </table>
+
+        <div class="chart">
+            <canvas id="featuresChart"></canvas>
+        </div>
+
+        <button id="saveResults">Save Results</button>
+        <button id="startOver">Start New Assessment</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let userState = {
+            name: '',
+            age: 0,
+            gender: 1,
+            taps: 0,
+            tapTimestamps: [],
+            tremorPoints: [],
+            spiralPoints: [],
+            startTime: null,
+            testTimer: null,
+            measurements: {}
+        };
+
+        // Voice Analysis Setup
+        async function setupVoiceAnalysis() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioContext.createMediaStreamSource(stream);
+                const analyzer = audioContext.createAnalyser();
+                analyzer.fftSize = 2048;
+                source.connect(analyzer);
+                return { stream, analyzer, audioContext };
+            } catch (err) {
+                console.error('Error accessing microphone:', err);
+                return null;
+            }
+        }
+
+        function startJitterTest(isPractice = false) {
+            document.getElementById('startJitter').disabled = true;
+            document.getElementById('practiceJitter').disabled = true;
+            
+            setupVoiceAnalysis().then(audio => {
+                if (!audio) {
+                    alert('Microphone access is required for the voice test');
+                    return;
+                }
+
+                const { analyzer } = audio;
+                const canvas = document.getElementById('jitter-waveform');
+                const canvasCtx = canvas.getContext('2d');
+                userState.voiceData.jitter = [];
+                
+                startCountdown(async () => {
+                    userState.startTime = Date.now();
+                    let timeLeft = isPractice ? 5 : 10;
+                    document.getElementById('jitterTimeLeft').textContent = timeLeft;
+                    
+                    function drawWaveform() {
+                        const bufferLength = analyzer.frequencyBinCount;
+                        const dataArray = new Uint8Array(bufferLength);
+                        analyzer.getByteTimeDomainData(dataArray);
+                        
+                        canvasCtx.fillStyle = '#f8f9fa';
+                        canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+                        canvasCtx.lineWidth = 2;
+                        canvasCtx.strokeStyle = '#2196F3';
+                        canvasCtx.beginPath();
+                        
+                        const sliceWidth = canvas.width / bufferLength;
+                        let x = 0;
+                        
+                        for (let i = 0; i < bufferLength; i++) {
+                            const v = dataArray[i] / 128.0;
+                            const y = v * canvas.height / 2;
+                            
+                            if (i === 0) {
+                                canvasCtx.moveTo(x, y);
+                            } else {
+                                canvasCtx.lineTo(x, y);
+                            }
+                            
+                            x += sliceWidth;
+                        }
+                        
+                        canvasCtx.lineTo(canvas.width, canvas.height / 2);
+                        canvasCtx.stroke();
+                        
+                        // Calculate jitter
+                        const jitterValue = calculateJitter(dataArray);
+                        userState.voiceData.jitter.push(jitterValue);
+                        updatePitchIndicator(jitterValue);
+                        
+                        if (timeLeft > 0) {
+                            requestAnimationFrame(drawWaveform);
+                        }
+                    }
+                    
+                    drawWaveform();
+                    
+                    userState.testTimer = setInterval(() => {
+                        timeLeft--;
+                        document.getElementById('jitterTimeLeft').textContent = timeLeft;
+                        if (timeLeft <= 0) {
+                            endJitterTest(isPractice, audio);
+                        }
+                    }, 1000);
+                });
+            });
+        }
+
+        function calculateJitter(dataArray) {
+            let crossings = [];
+            const threshold = 128;
+            
+            for (let i = 1; i < dataArray.length; i++) {
+                if ((dataArray[i] > threshold && dataArray[i-1] <= threshold) ||
+                    (dataArray[i] < threshold && dataArray[i-1] >= threshold)) {
+                    crossings.push(i);
+                }
+            }
+            
+            let periods = [];
+            for (let i = 1; i < crossings.length; i++) {
+                periods.push(crossings[i] - crossings[i-1]);
+            }
+            
+            if (periods.length < 2) return 0;
+            
+            const avgPeriod = periods.reduce((a,b) => a + b, 0) / periods.length;
+            const jitter = periods.reduce((sum, period) => 
+                sum + Math.abs(period - avgPeriod), 0) / (periods.length * avgPeriod);
+                
+            return jitter;
+        }
+
+        function updatePitchIndicator(jitterValue) {
+            const bar = document.querySelector('.pitch-bar');
+            const normalized = Math.min(Math.max(jitterValue * 5, 0), 1);
+            bar.style.width = `${normalized * 100}%`;
+            
+            const feedback = document.getElementById('jitter-feedback');
+            if (normalized < 0.3) {
+                feedback.textContent = "Excellent pitch stability!";
+            } else if (normalized < 0.6) {
+                feedback.textContent = "Good - try to keep it steady";
+            } else {
+                feedback.textContent = "Try to maintain a more stable pitch";
+            }
+        }
+
+        function endJitterTest(isPractice, audio) {
+            clearInterval(userState.testTimer);
+            audio.stream.getTracks().forEach(track => track.stop());
+            
+            document.getElementById('startJitter').disabled = false;
+            document.getElementById('practiceJitter').disabled = false;
+            
+            if (!isPractice) {
+                const jitterValues = userState.voiceData.jitter;
+                userState.measurements.jitter = jitterValues.reduce((a,b) => a + b, 0) / jitterValues.length;
+                
+                document.getElementById('jitter-section').classList.add('hidden');
+                document.getElementById('shimmer-section').classList.remove('hidden');
+            }
+        }
+
+        async function startShimmerTest(isPractice = false) {
+            document.getElementById('startShimmer').disabled = true;
+            document.getElementById('practiceShimmer').disabled = true;
+            
+            const audio = await setupVoiceAnalysis();
+            if (!audio) {
+                alert('Microphone access is required for the voice test');
+                return;
+            }
+            
+            const { analyzer } = audio;
+            const canvas = document.getElementById('shimmer-canvas');
+            const ctx = canvas.getContext('2d');
+            userState.voiceData.shimmer = [];
+            
+            // Draw target volume pattern
+            function drawPattern() {
+                const width = canvas.width;
+                const height = canvas.height;
+                ctx.clearRect(0, 0, width, height);
+                
+                ctx.beginPath();
+                ctx.moveTo(0, height/2);
+                for (let x = 0; x < width; x++) {
+                    const y = height/2 + Math.sin(x * Math.PI / 180) * (height/3);
+                    ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = '#4CAF50';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            
+            startCountdown(() => {
+                userState.startTime = Date.now();
+                let timeLeft = isPractice ? 5 : 10;
+                document.getElementById('shimmerTimeLeft').textContent = timeLeft;
+                
+                drawPattern();
+                
+                function analyzeVolume() {
+                    const bufferLength = analyzer.frequencyBinCount;
+                    const dataArray = new Uint8Array(bufferLength);
+                    analyzer.getByteTimeDomainData(dataArray);
+                    
+                    let volume = 0;
+                    for (let i = 0; i < bufferLength; i++) {
+                        volume += Math.abs(dataArray[i] - 128);
+                    }
+                    volume = volume / bufferLength;
+                    
+                    userState.voiceData.shimmer.push(volume);
+                    updateVolumeIndicator(volume);
+                    
+                    if (timeLeft > 0) {
+                        requestAnimationFrame(analyzeVolume);
+                    }
+                }
+                
+                analyzeVolume();
+                
+                userState.testTimer = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('shimmerTimeLeft').textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        endShimmerTest(isPractice, audio);
+                    }
+                }, 1000);
+            });
+        }
+
+        function updateVolumeIndicator(volume) {
+            const normalized = Math.min(Math.max(volume / 50, 0), 1);
+            const volumeBar = document.querySelector('.current-volume');
+            volumeBar.style.width = `${normalized * 100}%`;
+            
+            const feedback = document.getElementById('shimmer-feedback');
+            const time = (Date.now() - userState.startTime) / 1000;
+            const targetVolume = Math.abs(Math.sin(time * Math.PI / 2));
+            const difference = Math.abs(normalized - targetVolume);
+            
+            if (difference < 0.2) {
+                feedback.textContent = "Perfect volume control!";
+            } else if (difference < 0.4) {
+                feedback.textContent = "Good - follow the pattern";
+            } else {
+                feedback.textContent = "Try to match the target pattern";
+            }
+        }
+
+        function endShimmerTest(isPractice, audio) {
+            clearInterval(userState.testTimer);
+            audio.stream.getTracks().forEach(track => track.stop());
+            
+            document.getElementById('startShimmer').disabled = false;
+            document.getElementById('practiceShimmer').disabled = false;
+            
+            if (!isPractice) {
+                const shimmerValues = userState.voiceData.shimmer;
+                const avgVolume = shimmerValues.reduce((a,b) => a + b, 0) / shimmerValues.length;
+                userState.measurements.shimmer = shimmerValues.reduce((sum, vol) => 
+                    sum + Math.abs(vol - avgVolume), 0) / (shimmerValues.length * avgVolume);
+                
+                document.getElementById('shimmer-section').classList.add('hidden');
+                document.getElementById('results-section').classList.remove('hidden');
+                showResults();
+            }
+        }
+
+        // Demographics Form
+        document.getElementById('demographics-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            userState.name = document.getElementById('name').value;
+            userState.age = parseInt(document.getElementById('age').value);
+            userState.gender = parseInt(document.getElementById('gender').value);
+            
+            document.getElementById('demographics-section').classList.add('hidden');
+            document.getElementById('tapping-section').classList.remove('hidden');
+        });
+
+        // Tapping Test
+        document.getElementById('startTapping').addEventListener('click', () => startTappingTest(false));
+        document.getElementById('practiceTapping').addEventListener('click', () => startTappingTest(true));
+        document.getElementById('tapButton').addEventListener('click', recordTap);
+
+        function startCountdown(callback) {
+            const countdownEl = document.getElementById('countdown');
+            countdownEl.classList.add('visible');
+            let count = 3;
+            
+            function updateCount() {
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                    count--;
+                    setTimeout(updateCount, 1000);
+                } else {
+                    countdownEl.textContent = 'GO!';
+                    setTimeout(() => {
+                        countdownEl.classList.remove('visible');
+                        callback();
+                    }, 1000);
+                }
+            }
+            
+            updateCount();
+        }
+
+        function startTappingTest(isPractice = false) {
+            userState.taps = 0;
+            userState.tapTimestamps = [];
+            document.getElementById('tapButton').disabled = true;
+            document.getElementById('startTapping').disabled = true;
+            document.getElementById('practiceTapping').disabled = true;
+            document.getElementById('taps').textContent = '0';
+            document.getElementById('tapFeedback').textContent = '';
+            
+            startCountdown(() => {
+                userState.startTime = Date.now();
+                document.getElementById('tapButton').disabled = false;
+                
+                let timeLeft = isPractice ? 5 : 10;
+                document.getElementById('timeLeft').textContent = timeLeft;
+                
+                userState.testTimer = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timeLeft').textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        endTappingTest(isPractice);
+                    }
+                }, 1000);
+            });
+        }
+
+        function recordTap() {
+            if (!userState.startTime) return;
+            
+            userState.taps++;
+            const timestamp = Date.now() - userState.startTime;
+            userState.tapTimestamps.push(timestamp);
+            document.getElementById('taps').textContent = userState.taps;
+            
+            // Show tapping feedback
+            const feedback = document.getElementById('tapFeedback');
+            if (userState.tapTimestamps.length > 1) {
+                const lastInterval = userState.tapTimestamps[userState.tapTimestamps.length - 1] -
+                                  userState.tapTimestamps[userState.tapTimestamps.length - 2];
+                if (lastInterval < 150) {
+                    feedback.textContent = "Great speed!";
+                } else if (lastInterval < 200) {
+                    feedback.textContent = "Good rhythm!";
+                } else {
+                    feedback.textContent = "Keep going!";
+                }
+            }
+        }
+
+        function endTappingTest(isPractice = false) {
+            clearInterval(userState.testTimer);
+            document.getElementById('tapButton').disabled = true;
+            document.getElementById('startTapping').disabled = false;
+            document.getElementById('practiceTapping').disabled = false;
+            
+            // Calculate tap features
+            const duration = (Date.now() - userState.startTime) / 1000;
+            const tapSpeed = userState.taps / duration;
+            
+            // Calculate tap variability from timestamps
+            let intervals = [];
+            for (let i = 1; i < userState.tapTimestamps.length; i++) {
+                intervals.push(userState.tapTimestamps[i] - userState.tapTimestamps[i-1]);
+            }
+            const avgInterval = intervals.reduce((a,b) => a + b, 0) / intervals.length;
+            const tapVariability = intervals.length > 0 ? 
+                Math.sqrt(intervals.map(x => (x - avgInterval) ** 2).reduce((a,b) => a + b, 0) / intervals.length) / avgInterval : 1;
+
+            userState.measurements.tap_speed = tapSpeed;
+            userState.measurements.tap_variability = tapVariability;
+
+            // Show tremor test
+            document.getElementById('tapping-section').classList.add('hidden');
+            document.getElementById('tremor-section').classList.remove('hidden');
+        }
+
+        // Tremor Test
+        document.getElementById('startTremor').addEventListener('click', () => startTremorTest(false));
+        document.getElementById('practiceTremor').addEventListener('click', () => startTremorTest(true));
+        
+        document.getElementById('startSpiral').addEventListener('click', () => startSpiralTest(false));
+        document.getElementById('practiceSpiral').addEventListener('click', () => startSpiralTest(true));
+
+        function startSpiralTest(isPractice = false) {
+            document.getElementById('startSpiral').disabled = true;
+            document.getElementById('practiceSpiral').disabled = true;
+            userState.spiralPoints = [];
+            
+            const canvas = document.getElementById('spiral-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            // Draw spiral pattern
+            function drawSpiral() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.beginPath();
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const maxRadius = Math.min(canvas.width, canvas.height) / 3;
+                
+                for (let angle = 0; angle <= 720; angle += 1) {
+                    const radius = (angle / 720) * maxRadius;
+                    const x = centerX + radius * Math.cos(angle * Math.PI / 180);
+                    const y = centerY + radius * Math.sin(angle * Math.PI / 180);
+                    
+                    if (angle === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                
+                ctx.strokeStyle = '#ccc';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            startCountdown(() => {
+                userState.startTime = Date.now();
+                drawSpiral();
+                
+                let isDrawing = false;
+                let userPath = [];
+                
+                canvas.addEventListener('mousedown', startDrawing);
+                canvas.addEventListener('mousemove', draw);
+                canvas.addEventListener('mouseup', stopDrawing);
+                canvas.addEventListener('mouseleave', stopDrawing);
+                
+                function startDrawing(e) {
+                    isDrawing = true;
+                    const rect = canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    userPath = [{x, y, t: Date.now() - userState.startTime}];
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                }
+                
+                function draw(e) {
+                    if (!isDrawing) return;
+                    
+                    const rect = canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    userPath.push({x, y, t: Date.now() - userState.startTime});
+                    
+                    ctx.lineTo(x, y);
+                    ctx.strokeStyle = '#2196F3';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // Calculate and update accuracy
+                    const accuracy = calculateSpiralAccuracy(userPath);
+                    document.getElementById('spiralAccuracy').textContent = Math.round(accuracy * 100);
+                }
+                
+                function stopDrawing() {
+                    if (isDrawing) {
+                        isDrawing = false;
+                        userState.spiralPoints = userState.spiralPoints.concat(userPath);
+                    }
+                }
+                
+                let timeLeft = isPractice ? 15 : 30;
+                document.getElementById('spiralTimeLeft').textContent = timeLeft;
+                
+                userState.testTimer = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('spiralTimeLeft').textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        endSpiralTest(isPractice);
+                        canvas.removeEventListener('mousedown', startDrawing);
+                        canvas.removeEventListener('mousemove', draw);
+                        canvas.removeEventListener('mouseup', stopDrawing);
+                        canvas.removeEventListener('mouseleave', stopDrawing);
+                    }
+                }, 1000);
+            });
+        }
+        
+        function calculateSpiralAccuracy(points) {
+            if (points.length < 2) return 0;
+            
+            const centerX = document.getElementById('spiral-canvas').width / 2;
+            const centerY = document.getElementById('spiral-canvas').height / 2;
+            
+            // Calculate average deviation from ideal spiral
+            let totalDeviation = 0;
+            points.forEach(point => {
+                const dx = point.x - centerX;
+                const dy = point.y - centerY;
+                const angle = Math.atan2(dy, dx);
+                const radius = Math.sqrt(dx * dx + dy * dy);
+                const expectedRadius = (angle / (2 * Math.PI)) * (Math.min(centerX, centerY) / 2);
+                totalDeviation += Math.abs(radius - expectedRadius);
+            });
+            
+            const averageDeviation = totalDeviation / points.length;
+            const maxDeviation = Math.min(centerX, centerY) / 2;
+            return Math.max(0, 1 - (averageDeviation / maxDeviation));
+        }
+        
+        function endSpiralTest(isPractice = false) {
+            clearInterval(userState.testTimer);
+            document.getElementById('startSpiral').disabled = false;
+            document.getElementById('practiceSpiral').disabled = false;
+            
+            if (!isPractice) {
+                // Calculate spiral accuracy metrics
+                const accuracy = calculateSpiralAccuracy(userState.spiralPoints);
+                userState.measurements.spiral_accuracy = accuracy;
+                
+                // Calculate drawing speed consistency
+                const intervals = [];
+                for (let i = 1; i < userState.spiralPoints.length; i++) {
+                    intervals.push(userState.spiralPoints[i].t - userState.spiralPoints[i-1].t);
+                }
+                const avgInterval = intervals.reduce((a,b) => a + b, 0) / intervals.length;
+                const speedVariability = Math.sqrt(
+                    intervals.map(x => (x - avgInterval) ** 2)
+                            .reduce((a,b) => a + b, 0) / intervals.length
+                ) / avgInterval;
+                
+                userState.measurements.spiral_speed_consistency = 1 - Math.min(speedVariability, 1);
+                
+                document.getElementById('spiral-section').classList.add('hidden');
+                document.getElementById('results-section').classList.remove('hidden');
+                showResults();
+            }
+        }
+        
+        function startTremorTest(isPractice = false) {
+            userState.tremorPoints = [];
+            document.getElementById('startTremor').disabled = true;
+            document.getElementById('practiceTremor').disabled = true;
+            
+            const target = document.getElementById('target');
+            const test = document.getElementById('tremor-test');
+            const testRect = test.getBoundingClientRect();
+            
+            // Clear any existing trail dots
+            const existingDots = test.getElementsByClassName('trail-dot');
+            while (existingDots.length > 0) {
+                existingDots[0].remove();
+            }
+            
+            startCountdown(() => {
+                userState.startTime = Date.now();
+                
+                // Circular motion
+                let angle = 0;
+                const center = { x: testRect.width/2, y: testRect.height/2 };
+                const radius = Math.min(testRect.width, testRect.height)/3;
+                
+                function moveTarget() {
+                    angle += 0.01; // Slower movement (was 0.02)
+                    const x = center.x + radius * Math.cos(angle);
+                    const y = center.y + radius * Math.sin(angle);
+                    target.style.left = `${x-12}px`;
+                    target.style.top = `${y-12}px`;
+                    
+                    // Add trail dot
+                    const trail = document.createElement('div');
+                    trail.className = 'trail-dot';
+                    trail.style.left = `${x-4}px`;
+                    trail.style.top = `${y-4}px`;
+                    test.appendChild(trail);
+                    
+                    // Remove old trail dots
+                    setTimeout(() => trail.remove(), 1000);
+                }
+                
+                test.addEventListener('mousemove', function(e) {
+                    if (!userState.startTime) return;
+                    const rect = test.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    userState.tremorPoints.push({x, y, t: Date.now() - userState.startTime});
+                });
+
+                const targetAnimation = setInterval(moveTarget, 20);
+                let timeLeft = isPractice ? 5 : 10;
+                
+                userState.testTimer = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('tremorTimeLeft').textContent = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(targetAnimation);
+                        clearInterval(userState.testTimer);
+                        endTremorTest(isPractice);
+                    }
+                }, 1000);
+            });
+        }
+
+        function endTremorTest(isPractice = false) {
+            document.getElementById('startTremor').disabled = false;
+            document.getElementById('practiceTremor').disabled = false;
+            
+            if (!isPractice) {
+                document.getElementById('tremor-section').classList.add('hidden');
+                document.getElementById('spiral-section').classList.remove('hidden');
+            }
+            
+            // Calculate tremor features
+            let tremor = 0;
+            if (userState.tremorPoints.length > 1) {
+                let distances = [];
+                for (let i = 1; i < userState.tremorPoints.length; i++) {
+                    const dx = userState.tremorPoints[i].x - userState.tremorPoints[i-1].x;
+                    const dy = userState.tremorPoints[i].y - userState.tremorPoints[i-1].y;
+                    distances.push(Math.sqrt(dx*dx + dy*dy));
+                }
+                const avgDistance = distances.reduce((a,b) => a + b, 0) / distances.length;
+                tremor = Math.sqrt(distances.map(x => (x - avgDistance) ** 2).reduce((a,b) => a + b, 0) / distances.length) / avgDistance;
+            }
+            
+            userState.measurements.tremor = tremor;
+            // Simulate voice features for demo (would be replaced with actual voice analysis)
+            userState.measurements.jitter = tremor * 0.8 + Math.random() * 0.2;
+            userState.measurements.shimmer = tremor * 0.7 + Math.random() * 0.3;
+
+            showResults();
+        }
+
+        function showResults() {
+            // Clean up any existing chart before showing results
+            const existingChart = Chart.getChart('featuresChart');
+            if (existingChart) {
+                existingChart.destroy();
+            }
+
+            document.getElementById('tremor-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+
+            const payload = {
+                name: userState.name,
+                age: userState.age,
+                gender: userState.gender,
+                tremor: userState.measurements.tremor,
+                tap_speed: userState.measurements.tap_speed,
+                tap_variability: userState.measurements.tap_variability,
+                spiral_accuracy: userState.measurements.spiral_accuracy || 0,
+                spiral_speed_consistency: userState.measurements.spiral_speed_consistency || 0
+            };
+
+            // Show loading state
+            const riskCard = document.getElementById('risk-level');
+            riskCard.innerHTML = `
+                <div class="status-indicator loading">Processing your assessment...</div>
+            `;
+
+            // Check API health before making prediction
+            const checkAPIHealth = async () => {
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/health');
+                    const health = await response.json();
+                    return health.status === 'ok' && health.model_loaded;
+                } catch (err) {
+                    console.error('Health check failed:', err);
+                    return false;
+                }
+            };
+
+            // Call game-friendly API for prediction (handles missing jitter/shimmer)
+            const callPredictionAPI = async (retryCount = 0) => {
+                // Check API health first
+                const isHealthy = await checkAPIHealth();
+                if (!isHealthy && retryCount === 0) {
+                    throw new Error('Assessment service is not ready. Please ensure the server is running.');
+                }
+                try {
+                    console.log('Calling prediction API with payload:', payload);
+                    
+                    const response = await fetch('http://127.0.0.1:5000/predict/game', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    return await response.json();
+                } catch (error) {
+                    console.error('API call failed:', error);
+                    
+                    if (retryCount < 2) {  // Retry up to 2 times
+                        console.log(`Retrying API call (attempt ${retryCount + 1})...`);
+                        return new Promise(resolve => {
+                            setTimeout(() => {
+                                resolve(callPredictionAPI(retryCount + 1));
+                            }, 1000 * (retryCount + 1));  // Exponential backoff
+                        });
+                    }
+                    throw error;
+                }
+            };
+
+            callPredictionAPI()
+            .then(data => {
+                console.log('API response:', data);
+                
+                // Handle API-level errors
+                if (data && data.error) {
+                    riskCard.innerHTML = `
+                        <div class="status-indicator error">Assessment Error</div>
+                        <div class="error">
+                            <strong>Unable to process assessment</strong>
+                            <div class="error-details">${data.error}</div>
+                            <button class="retry-button" onclick="showResults()">
+                                Try Again
+                            </button>
+                        </div>
+                    `;
+                    return null;
+                }
+                return data;
+            })
+            .then(data => {
+                if (!data) return;
+                // protect against unexpected shapes
+                let probability = 0;
+                if (Array.isArray(data.probability) && data.probability.length > 0) {
+                    probability = data.probability[0];
+                } else if (typeof data.probability === 'number') {
+                    probability = data.probability;
+                } else {
+                    // fallback: unknown response
+                    document.getElementById('risk-level').innerHTML = `\n                        <p class="error">Unexpected response from prediction API</p>\n                    `;
+                    return;
+                }
+
+                let riskLevel, riskClass;
+                if (probability < 0.3) {
+                    riskLevel = "Low Risk";
+                    riskClass = "low-risk";
+                } else if (probability < 0.7) {
+                    riskLevel = "Medium Risk";
+                    riskClass = "medium-risk";
+                } else {
+                    riskLevel = "High Risk";
+                    riskClass = "high-risk";
+                }
+
+                // Update risk level card
+                const riskCard = document.getElementById('risk-level');
+                riskCard.className = `result-card ${riskClass}`;
+                riskCard.innerHTML = `
+                    <h3>${riskLevel}</h3>
+                    <p>Risk Score: ${(probability * 100).toFixed(1)}%</p>
+                    <p>Based on your test performance, this assessment indicates a ${riskLevel.toLowerCase()} 
+                    of Parkinson's-like movement patterns.</p>
+                `;
+
+                // Update measurements table (use values calculated locally)
+                const table = document.getElementById('measurements');
+                const spiralAcc = userState.measurements.spiral_accuracy || 0;
+                const spiralConsistency = userState.measurements.spiral_speed_consistency || 0;
+                table.innerHTML = `
+                    <tr><th>Measure</th><th>Value</th><th>Reference Range</th></tr>
+                    <tr><td>Tapping Speed</td><td>${userState.measurements.tap_speed.toFixed(2)} taps/sec</td><td>≥ 4.0 typical</td></tr>
+                    <tr><td>Tap Variability</td><td>${userState.measurements.tap_variability.toFixed(3)}</td><td>≤ 0.5 typical</td></tr>
+                    <tr><td>Tremor</td><td>${userState.measurements.tremor.toFixed(3)}</td><td>≤ 1.0 typical</td></tr>
+                    <tr><td>Spiral Accuracy</td><td>${(spiralAcc * 100).toFixed(1)}%</td><td>≥ 85% typical</td></tr>
+                    <tr><td>Drawing Consistency</td><td>${(spiralConsistency * 100).toFixed(1)}%</td><td>≥ 80% typical</td></tr>
+                `;
+
+                // Clean up existing chart if any
+                const existingChart = Chart.getChart('featuresChart');
+                if (existingChart) {
+                    existingChart.destroy();
+                }
+
+                // Create radar chart with updated dimensions
+                const ctx = document.getElementById('featuresChart').getContext('2d');
+                const chart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Tapping Speed', 'Tap Variability', 'Tremor', 'Spiral Acc', 'Spiral Consistency'],
+                        datasets: [{
+                            label: 'Your Measurements',
+                            data: [
+                                (userState.measurements.tap_speed || 0) / 5,  // normalized
+                                userState.measurements.tap_variability || 0,
+                                userState.measurements.tremor || 0,
+                                spiralAcc,
+                                spiralConsistency
+                            ],
+                            fill: true,
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgb(54, 162, 235)',
+                            pointBackgroundColor: 'rgb(54, 162, 235)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(54, 162, 235)'
+                        }]
+                    },
+                    options: {
+                        elements: {
+                            line: { tension: 0.4 }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: { display: true },
+                                suggestedMin: 0,
+                                suggestedMax: 2
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(err => {
+                console.error('Failed to process assessment:', err);
+                const errorDetails = err.toString();
+                let userMessage = 'Unable to connect to the assessment service.';
+                
+                if (errorDetails.includes('Failed to fetch')) {
+                    userMessage = 'Cannot reach the assessment service. Please check your internet connection.';
+                } else if (errorDetails.includes('HTTP error')) {
+                    userMessage = 'The assessment service is experiencing issues. Please try again in a few moments.';
+                }
+                
+                riskCard.innerHTML = `
+                    <div class="status-indicator error">Connection Error</div>
+                    <div class="error">
+                        <strong>${userMessage}</strong>
+                        <div class="error-details">${errorDetails}</div>
+                        <button class="retry-button" onclick="showResults()">
+                            Retry Assessment
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        document.getElementById('startOver').addEventListener('click', function() {
+            location.reload();
+        });
+
+        document.getElementById('saveResults').addEventListener('click', function() {
+            const results = {
+                timestamp: new Date().toISOString(),
+                personal: {
+                    name: userState.name,
+                    age: userState.age,
+                    gender: userState.gender
+                },
+                measurements: userState.measurements
+            };
+            
+            const blob = new Blob([JSON.stringify(results, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `assessment_${userState.name}_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
